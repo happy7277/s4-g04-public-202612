@@ -1,0 +1,14 @@
+name: G04 Failure Notification Preflight
+on:
+  push:
+    branches: [prep/g04-notification-preflight]
+permissions:
+  contents: read
+jobs:
+  expected-failure-for-notification:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate one intentional failure for notification delivery
+        run: |
+          echo 'EXPECTED_NOTIFICATION_PREFLIGHT_FAILURE: verify the failure email reached the evaluation owner.'
+          exit 1
