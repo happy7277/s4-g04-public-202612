@@ -1,6 +1,9 @@
 name: G04 Copilot Formal R01
 
 on:
+  push:
+    branches:
+      - eval/copilot-g04-formal-r01
   workflow_dispatch:
     inputs:
       operation:
