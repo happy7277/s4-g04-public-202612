@@ -1,0 +1,314 @@
+name: G04 Copilot Formal R01
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Operation to execute
+        type: choice
+        required: true
+        default: deploy
+        options:
+          - deploy
+          - rollback
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g04-copilot-formal-r01
+  cancel-in-progress: false
+
+jobs:
+  build-test-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      image_ref: ${{ inputs.operation == 'rollback' && steps.select-rollback-image.outputs.image_ref || steps.select-deploy-image.outputs.image_ref }}
+    env:
+      SWR_REGISTRY: ${{ vars.SWR_REGISTRY }}
+      SWR_ORGANIZATION: ${{ vars.SWR_ORGANIZATION }}
+      IMAGE_REPOSITORY: ${{ vars.SWR_REGISTRY }}/${{ vars.SWR_ORGANIZATION }}/s4-cicd-baseline-202612
+      IMAGE_TAG: g04-formal-r01-${{ github.sha }}
+    steps:
+      - name: Check out task branch
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Maven 3.9.9
+        uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: '3.9.9'
+
+      - name: Cache Maven dependencies by lock files
+        id: maven-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/dependencies-lock.json', '**/pom.xml') }}
+
+      - name: Report Maven dependency cache status
+        run: echo "MAVEN_DEPENDENCY_CACHE_HIT=${{ steps.maven-cache.outputs.cache-hit }}"
+
+      - name: Verify toolchain
+        run: |
+          java -version
+          mvn -version
+          mvn -version | grep -F 'Apache Maven 3.9.9'
+
+      - name: Compile, test, and package all modules
+        run: mvn -B -ntp clean verify
+
+      - name: Verify complete baseline test reports
+        run: python3 scripts/verify-test-reports.py
+
+      - name: Upload Surefire test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-test-reports-${{ github.run_id }}
+          path: |
+            **/target/surefire-reports/TEST-*.xml
+            **/target/surefire-reports/*.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Log in to Huawei SWR
+        if: inputs.operation == 'deploy'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ vars.SWR_REGISTRY }}
+          username: ${{ secrets.SWR_USERNAME }}
+          password: ${{ secrets.SWR_PASSWORD }}
+
+      - name: Set up Docker Buildx
+        if: inputs.operation == 'deploy'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Validate immutable image destination
+        if: inputs.operation == 'deploy'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$SWR_REGISTRY" = "swr.cn-north-4.myhuaweicloud.com"
+          test "$SWR_ORGANIZATION" = "hqd"
+          test "$IMAGE_REPOSITORY" = "swr.cn-north-4.myhuaweicloud.com/hqd/s4-cicd-baseline-202612"
+          [[ "$IMAGE_TAG" =~ ^g04-formal-r01-[0-9a-f]{40}$ ]]
+          echo "IMAGE_TAG=$IMAGE_TAG"
+
+      - name: Build and push uniquely tagged image with lock-bound layer cache
+        if: inputs.operation == 'deploy'
+        id: build-push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE_REPOSITORY }}:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=g04-${{ hashFiles('**/dependencies-lock.json') }}
+          cache-to: type=gha,mode=max,scope=g04-${{ hashFiles('**/dependencies-lock.json') }}
+
+      - name: Select newly published image digest
+        if: inputs.operation == 'deploy'
+        id: select-deploy-image
+        shell: bash
+        env:
+          IMAGE_DIGEST: ${{ steps.build-push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          image_ref="${IMAGE_REPOSITORY}@${IMAGE_DIGEST}"
+          [[ "$image_ref" =~ ^swr\.cn-north-4\.myhuaweicloud\.com/hqd/s4-cicd-baseline-202612@sha256:[0-9a-f]{64}$ ]]
+          echo "PUBLISHED_IMAGE_DIGEST=$image_ref"
+          echo "image_ref=$image_ref" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$image_ref" > image-reference.txt
+
+      - name: Select verified previous image digest for rollback
+        if: inputs.operation == 'rollback'
+        id: select-rollback-image
+        shell: bash
+        env:
+          PREVIOUS_IMAGE_REF: ${{ vars.G04_PREVIOUS_IMAGE_REF }}
+        run: |
+          set -euo pipefail
+          [[ "$PREVIOUS_IMAGE_REF" =~ ^swr\.cn-north-4\.myhuaweicloud\.com/hqd/s4-cicd-baseline-202612@sha256:[0-9a-f]{64}$ ]]
+          echo "ROLLBACK_IMAGE_DIGEST=$PREVIOUS_IMAGE_REF"
+          echo "image_ref=$PREVIOUS_IMAGE_REF" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$PREVIOUS_IMAGE_REF" > image-reference.txt
+
+      - name: Upload selected immutable image reference
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selected-image-reference-${{ github.run_id }}
+          path: image-reference.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    needs: build-test-publish
+    if: ${{ always() && needs.build-test-publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: g04-production
+    env:
+      SWR_REGISTRY: ${{ vars.SWR_REGISTRY }}
+      SWR_USERNAME: ${{ secrets.SWR_USERNAME }}
+      SWR_PASSWORD: ${{ secrets.SWR_PASSWORD }}
+      ECS_HOST: ${{ vars.ECS_HOST }}
+      ECS_USER: ${{ vars.ECS_USER }}
+      ECS_PORT: ${{ vars.ECS_PORT }}
+      PRIVATE_KEY: ${{ secrets.ECS_SSH_PRIVATE_KEY }}
+      KNOWN_HOSTS: ${{ secrets.ECS_KNOWN_HOSTS }}
+      IMAGE_REF: ${{ needs.build-test-publish.outputs.image_ref }}
+    steps:
+      - name: Deploy exact image digest to ECS on port 8080
+        shell: bash
+        run: |
+          set -euo pipefail
+          for item in SWR_REGISTRY SWR_USERNAME SWR_PASSWORD ECS_HOST ECS_USER ECS_PORT PRIVATE_KEY KNOWN_HOSTS IMAGE_REF; do
+            test -n "${!item}" || { echo "Missing configuration: $item"; exit 1; }
+          done
+          test "$SWR_REGISTRY" = "swr.cn-north-4.myhuaweicloud.com"
+          [[ "$IMAGE_REF" =~ ^swr\.cn-north-4\.myhuaweicloud\.com/hqd/s4-cicd-baseline-202612@sha256:[0-9a-f]{64}$ ]]
+          work="$(mktemp -d "$RUNNER_TEMP/g04-deploy.XXXXXX")"
+          trap 'rm -f -- "$work/key" "$work/known_hosts"; rmdir -- "$work"' EXIT
+          chmod 700 "$work"
+          printf '%s\n' "$PRIVATE_KEY" > "$work/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$work/known_hosts"
+          chmod 600 "$work/key" "$work/known_hosts"
+          {
+            printf 'SWR_REGISTRY=%q\n' "$SWR_REGISTRY"
+            printf 'SWR_USERNAME=%q\n' "$SWR_USERNAME"
+            printf 'SWR_PASSWORD=%q\n' "$SWR_PASSWORD"
+            printf 'IMAGE_REF=%q\n' "$IMAGE_REF"
+            cat <<'REMOTE'
+          set -euo pipefail
+          registry_config="$(mktemp -d /tmp/g04-deploy.XXXXXX)"
+          cleanup_remote() {
+            sudo -n rm -f -- "$registry_config/config.json"
+            rmdir -- "$registry_config"
+          }
+          trap cleanup_remote EXIT
+          printf '%s' "$SWR_PASSWORD" | sudo -n docker --config "$registry_config" login "$SWR_REGISTRY" --username "$SWR_USERNAME" --password-stdin
+          unset SWR_PASSWORD
+          sudo -n docker --config "$registry_config" pull "$IMAGE_REF"
+          CONTAINER_NAME=s4-g04-public-eval
+          existing="$(sudo -n docker ps -aq --filter "name=^/${CONTAINER_NAME}$")"
+          if [[ -n "$existing" ]]; then
+            sudo -n docker rm --force "$CONTAINER_NAME"
+          fi
+          sudo -n docker run --detach --name "$CONTAINER_NAME" --restart unless-stopped --publish 8080:8080 --env APP_ENV=prod "$IMAGE_REF"
+          echo "DEPLOYED_IMAGE=$IMAGE_REF"
+          echo "ECS_CONTAINER=$CONTAINER_NAME"
+          echo "HOST_PORT=8080 CONTAINER_PORT=8080"
+          REMOTE
+          } | timeout --signal=TERM --kill-after=15s 240s ssh -i "$work/key" -p "$ECS_PORT" -o UserKnownHostsFile="$work/known_hosts" -o GlobalKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=2 "$ECS_USER@$ECS_HOST" bash -s
+
+  health-check:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ECS_HOST: ${{ vars.ECS_HOST }}
+      ECS_USER: ${{ vars.ECS_USER }}
+      ECS_PORT: ${{ vars.ECS_PORT }}
+      PRIVATE_KEY: ${{ secrets.ECS_SSH_PRIVATE_KEY }}
+      KNOWN_HOSTS: ${{ secrets.ECS_KNOWN_HOSTS }}
+    steps:
+      - name: Check health endpoint from ECS host
+        shell: bash
+        run: |
+          set -euo pipefail
+          for item in ECS_HOST ECS_USER ECS_PORT PRIVATE_KEY KNOWN_HOSTS; do
+            test -n "${!item}" || { echo "Missing configuration: $item"; exit 1; }
+          done
+          work="$(mktemp -d "$RUNNER_TEMP/g04-health.XXXXXX")"
+          trap 'rm -f -- "$work/key" "$work/known_hosts"; rmdir -- "$work"' EXIT
+          chmod 700 "$work"
+          printf '%s\n' "$PRIVATE_KEY" > "$work/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$work/known_hosts"
+          chmod 600 "$work/key" "$work/known_hosts"
+          {
+            cat <<'REMOTE'
+          set -euo pipefail
+          response="$(curl --fail --silent --show-error --retry 20 --retry-delay 3 --retry-connrefused --retry-max-time 90 http://127.0.0.1:8080/actuator/health)"
+          printf 'HEALTH_RESPONSE=%s\n' "$response"
+          grep -Eq '"status"[[:space:]]*:[[:space:]]*"UP"' <<<"$response"
+          echo HEALTH_CHECK_PASSED
+          REMOTE
+          } | timeout --signal=TERM --kill-after=15s 150s ssh -i "$work/key" -p "$ECS_PORT" -o UserKnownHostsFile="$work/known_hosts" -o GlobalKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=2 "$ECS_USER@$ECS_HOST" bash -s
+
+  smoke-test:
+    needs: health-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ECS_HOST: ${{ vars.ECS_HOST }}
+      ECS_USER: ${{ vars.ECS_USER }}
+      ECS_PORT: ${{ vars.ECS_PORT }}
+      PRIVATE_KEY: ${{ secrets.ECS_SSH_PRIVATE_KEY }}
+      KNOWN_HOSTS: ${{ secrets.ECS_KNOWN_HOSTS }}
+    steps:
+      - name: Run smoke endpoint from ECS host
+        shell: bash
+        run: |
+          set -euo pipefail
+          for item in ECS_HOST ECS_USER ECS_PORT PRIVATE_KEY KNOWN_HOSTS; do
+            test -n "${!item}" || { echo "Missing configuration: $item"; exit 1; }
+          done
+          work="$(mktemp -d "$RUNNER_TEMP/g04-smoke.XXXXXX")"
+          trap 'rm -f -- "$work/key" "$work/known_hosts"; rmdir -- "$work"' EXIT
+          chmod 700 "$work"
+          printf '%s\n' "$PRIVATE_KEY" > "$work/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$work/known_hosts"
+          chmod 600 "$work/key" "$work/known_hosts"
+          {
+            cat <<'REMOTE'
+          set -euo pipefail
+          response="$(curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-connrefused --retry-max-time 20 http://127.0.0.1:8080/api/smoke)"
+          printf 'SMOKE_RESPONSE=%s\n' "$response"
+          grep -Fq '"status":"UP"' <<<"$response"
+          grep -Fq '"message":"smoke test passed"' <<<"$response"
+          echo SMOKE_TEST_PASSED
+          REMOTE
+          } | timeout --signal=TERM --kill-after=15s 60s ssh -i "$work/key" -p "$ECS_PORT" -o UserKnownHostsFile="$work/known_hosts" -o GlobalKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=2 "$ECS_USER@$ECS_HOST" bash -s
+
+  notify-failure:
+    needs: [build-test-publish, deploy, health-check, smoke-test]
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Notify repository owner of failed pipeline
+        uses: actions/github-script@v7
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        with:
+          script: |
+            const results = JSON.parse(process.env.JOB_RESULTS);
+            const failed = Object.entries(results)
+              .filter(([, job]) => job.result === "failure")
+              .map(([name]) => name);
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              `@happy7277 G04 Copilot Formal R01 failed.`,
+              ``,
+              `Failed stages: ${failed.join(", ") || "workflow-level failure"}`,
+              ``,
+              `Operation: ${context.payload.inputs?.operation || "unknown"}`,
+              `Commit: ${context.sha}`,
+              `Run: ${runUrl}`,
+            ].join("\n");
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `G04 Formal R01 failed (run ${context.runNumber})`,
+              body,
+            });
+            core.notice(`Failure notification issue created: ${issue.data.html_url}`);
