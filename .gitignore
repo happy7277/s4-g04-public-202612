@@ -1,0 +1,9 @@
+**/target/
+.idea/
+.vscode/
+.codeartsdoer/
+.arts/
+*.log
+.env
+*.pem
+*.key

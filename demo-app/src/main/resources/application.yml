@@ -1,0 +1,23 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: s4-pipeline-demo
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+info:
+  app:
+    name: s4-pipeline-demo
+    description: Standard S4 CI/CD evaluation application
+
+demo:
+  environment: ${APP_ENV:local}

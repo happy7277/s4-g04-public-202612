@@ -1,0 +1,67 @@
+{
+  "dependencies" : [ {
+    "groupId" : "org.apiguardian",
+    "artifactId" : "apiguardian-api",
+    "version" : "1.1.2",
+    "scope" : "test",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:18zQ5wGfGpl9451m3ArU7+FQQo/df0x0PJOITxYCo+kBNa00uuqW1bbZJa1sDISHyOeDBPCgiaEjg9SmLiyaYQ=="
+  }, {
+    "groupId" : "org.junit.jupiter",
+    "artifactId" : "junit-jupiter-api",
+    "version" : "5.10.5",
+    "scope" : "test",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:nVOScCWaQBY30HSk9d079Ekcx6H+4BgQJxeztc/a51SqP+Y5qzVQN3qs1qJJ4D3rLOFGTKWg9JaVV8In4LRz5w=="
+  }, {
+    "groupId" : "org.junit.jupiter",
+    "artifactId" : "junit-jupiter-engine",
+    "version" : "5.10.5",
+    "scope" : "test",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:DMLYNbzSv1NmmjB76b9TLPiOPUxP16hmPyvhNvlNosfs3FsvXLUiWYdzjprOqg6eX3mqfkbo+hp3kdUT7u2lWQ=="
+  }, {
+    "groupId" : "org.junit.jupiter",
+    "artifactId" : "junit-jupiter-params",
+    "version" : "5.10.5",
+    "scope" : "test",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:mrBJIcaNJi+JvH8CAk0M80QiDJsBmZ4+5p55dgcRwkOg4NDb/l4f5ndHmIVIbObPUf40wuZRmeau9JfCm2E9qg=="
+  }, {
+    "groupId" : "org.junit.jupiter",
+    "artifactId" : "junit-jupiter",
+    "version" : "5.10.5",
+    "scope" : "test",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:CUKUBeZDI0fRp9oTzc4O0SfOWOUoaaWtgNthwz7TTr7Au4YMTmAhT2GC+K+5M7guyD8SzmGCjbQYOB+9Z5cbRg=="
+  }, {
+    "groupId" : "org.junit.platform",
+    "artifactId" : "junit-platform-commons",
+    "version" : "1.10.5",
+    "scope" : "test",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:n6005jKLEXO/4kNOINZYcFpQPGCBGYkFKaagstT2NVJpQQzXjnee0+6LIxRnVNfYDIEJpZr49aBf0PVfxW04Lg=="
+  }, {
+    "groupId" : "org.junit.platform",
+    "artifactId" : "junit-platform-engine",
+    "version" : "1.10.5",
+    "scope" : "test",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:Px36K05133KBacpAsohw9jVlu/ZNA7aA9NAJ6spwQ9a91sj/v95tXwn9TzVdcr9mE5NW+YJYfvRXF21VAR/elw=="
+  }, {
+    "groupId" : "org.opentest4j",
+    "artifactId" : "opentest4j",
+    "version" : "1.3.0",
+    "scope" : "test",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:ePxpinhxu1AwXjZXiTwQUAWV8EM0jYdfV7w5ykpqUe2jlnt8jIp+w+j4XyFxvKSqmII+kS5BbofoHGultwo3ww=="
+  } ]
+}

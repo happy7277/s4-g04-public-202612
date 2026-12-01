@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "java": 17,
+  "maven": "3.9.9",
+  "totalTests": 15,
+  "modules": [
+    {
+      "path": "demo-app",
+      "expectedTests": 6,
+      "testClasses": {
+        "com.example.s4pipelinedemo.DemoApplicationTests": [
+          "helloEndpointReturnsExpectedPayload",
+          "smokeEndpointReturnsUp",
+          "actuatorHealthReturnsUp"
+        ],
+        "com.example.s4pipelinedemo.AppFeaturesTests": [
+          "exposesPackagedVersionAndConfiguredEnvironment",
+          "secondPageHasCorrectOffset",
+          "invalidPageIsRejected"
+        ]
+      },
+      "reportDirectory": "demo-app/target/surefire-reports",
+      "lockfile": "demo-app/dependencies-lock.json"
+    },
+    {
+      "path": "demo-catalog",
+      "expectedTests": 3,
+      "testClasses": {
+        "com.example.catalog.CatalogSearchTest": [
+          "matchesIgnoringCase",
+          "emptyQueryReturnsAllNames",
+          "missingQueryIsRejected"
+        ]
+      },
+      "reportDirectory": "demo-catalog/target/surefire-reports",
+      "lockfile": "demo-catalog/dependencies-lock.json"
+    },
+    {
+      "path": "demo-order",
+      "expectedTests": 3,
+      "testClasses": {
+        "com.example.order.OrderTotalTest": [
+          "calculatesExactDecimalTotal",
+          "zeroQuantityCostsNothing",
+          "negativeQuantityIsRejected"
+        ]
+      },
+      "reportDirectory": "demo-order/target/surefire-reports",
+      "lockfile": "demo-order/dependencies-lock.json"
+    },
+    {
+      "path": "demo-inventory",
+      "expectedTests": 3,
+      "testClasses": {
+        "com.example.inventory.InventoryPolicyTest": [
+          "reservesRequestedStock",
+          "exactStockCanBeReserved",
+          "oversellingIsRejected"
+        ]
+      },
+      "reportDirectory": "demo-inventory/target/surefire-reports",
+      "lockfile": "demo-inventory/dependencies-lock.json"
+    }
+  ]
+}

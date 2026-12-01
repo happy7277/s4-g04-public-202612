@@ -1,0 +1,10 @@
+**/target/*
+!demo-app/target/s4-pipeline-demo.jar
+.git/
+.idea/
+.vscode/
+.codeartsdoer/
+.arts/
+docs/
+README.md
+*.log

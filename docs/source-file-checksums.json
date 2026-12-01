@@ -1,0 +1,130 @@
+{
+  "source_commit": "3c930c2fc688594c8e34c73716f802bd3a1d7142",
+  "history": "fresh public history; source files preserved byte-for-byte except README documentation",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "sha256": "9bfc10e1461ba9ca2694c8c66d6ffbcd7537cd0f09372f2cba4ea7c0f079b731"
+    },
+    {
+      "path": ".gitattributes",
+      "sha256": "88dd86a092262c6d9d42acf6b0b59a9c9a17c62ad2e38fa271215caf536624c7"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "b5af9a8171164e4e81bc0202bf5b03e86425f9a6f439b543cc6a2c248f82881d"
+    },
+    {
+      "path": "Dockerfile",
+      "sha256": "db60214ecd7d72264fb37aa1b0548fcf99677285ca1d59a9b7ef486d69b076f4"
+    },
+    {
+      "path": "demo-app/dependencies-lock.json",
+      "sha256": "b0a57dcc01aa37fc772ce1f3ce0fa1ffe2aac5ea30e63cfb6a4efcb57e4bf143"
+    },
+    {
+      "path": "demo-app/pom.xml",
+      "sha256": "7704e667166c90f930b218f2baeae10d5be8ded12d15b02cf643801a80ce573f"
+    },
+    {
+      "path": "demo-app/src/main/java/com/example/s4pipelinedemo/S4PipelineDemoApplication.java",
+      "sha256": "e6af8e9f3cb55cae579b604117bf0cb824ad4ba64829f76d362103e1a38de38f"
+    },
+    {
+      "path": "demo-app/src/main/java/com/example/s4pipelinedemo/controller/AppInfoController.java",
+      "sha256": "6e2553c837b3f3b079e99a70cf3cad2f1a79db2516a5dee4eb913cd2f37845a8"
+    },
+    {
+      "path": "demo-app/src/main/java/com/example/s4pipelinedemo/controller/DemoController.java",
+      "sha256": "511bede7025b39346284a685e2927c85f8f804396bb0af583599bf00bb22de4e"
+    },
+    {
+      "path": "demo-app/src/main/java/com/example/s4pipelinedemo/controller/TicketController.java",
+      "sha256": "81e567de5f4b44654209f3bce93d153121b4b5c0f2442bd9735787fd16dbfee0"
+    },
+    {
+      "path": "demo-app/src/main/java/com/example/s4pipelinedemo/service/TicketService.java",
+      "sha256": "47fefc9a18c58815fbb8c52f54f700351f25eca99468d1e400352111d6f4769f"
+    },
+    {
+      "path": "demo-app/src/main/resources/application.yml",
+      "sha256": "1162ecac4abd1b5b9a5e7d650b818418524a34ad6b33b1b2edfc5c560542152e"
+    },
+    {
+      "path": "demo-app/src/test/java/com/example/s4pipelinedemo/AppFeaturesTests.java",
+      "sha256": "fd8e4551f121c8469c023ef730d4abcab3bd98c04443839c0bec92fee0914f05"
+    },
+    {
+      "path": "demo-app/src/test/java/com/example/s4pipelinedemo/DemoApplicationTests.java",
+      "sha256": "6dd9a662b9b62e2512d99885d2dde4ba069c245f755593de85cd3ad995491c71"
+    },
+    {
+      "path": "demo-catalog/dependencies-lock.json",
+      "sha256": "a6545ec98d224322f84040ffd60a5a7b67dea76f040fed73a7c13f36e92ce647"
+    },
+    {
+      "path": "demo-catalog/pom.xml",
+      "sha256": "272c03914edd5c2fbecb25805db4d1065b23435052432e7886c12d2ef4aebc44"
+    },
+    {
+      "path": "demo-catalog/src/main/java/com/example/catalog/CatalogSearch.java",
+      "sha256": "082b651ff092846117b3ac894a383d4213d00a6d18dc7af976fff5227d875dcf"
+    },
+    {
+      "path": "demo-catalog/src/test/java/com/example/catalog/CatalogSearchTest.java",
+      "sha256": "040a862c6ff6724016214a84067abe42541ad9fbd0772a15a45e284f27d9f662"
+    },
+    {
+      "path": "demo-inventory/dependencies-lock.json",
+      "sha256": "a6545ec98d224322f84040ffd60a5a7b67dea76f040fed73a7c13f36e92ce647"
+    },
+    {
+      "path": "demo-inventory/pom.xml",
+      "sha256": "24bb87cda18e3382da33fd8d112caaa5fe9f3720a16a7ad8422b3f8140aa817e"
+    },
+    {
+      "path": "demo-inventory/src/main/java/com/example/inventory/InventoryPolicy.java",
+      "sha256": "2e78cd48cd8b3f4ef07d8934266b6e0eed47ea439f29d755d9a8a6d45838785b"
+    },
+    {
+      "path": "demo-inventory/src/test/java/com/example/inventory/InventoryPolicyTest.java",
+      "sha256": "8c602a8766d04b905c0d44076f95a81ac2d15d193a4be756aed97b58af27a5e9"
+    },
+    {
+      "path": "demo-order/dependencies-lock.json",
+      "sha256": "a6545ec98d224322f84040ffd60a5a7b67dea76f040fed73a7c13f36e92ce647"
+    },
+    {
+      "path": "demo-order/pom.xml",
+      "sha256": "0fe4ad86017f36150b620cf9494dc1629b740f32baaba55394115cf84a0527cc"
+    },
+    {
+      "path": "demo-order/src/main/java/com/example/order/OrderTotal.java",
+      "sha256": "b98a66e20a92cac443da3159ace690a8d2402cad04d7de6530045f843dc079a8"
+    },
+    {
+      "path": "demo-order/src/test/java/com/example/order/OrderTotalTest.java",
+      "sha256": "3b9690d66766d28732654c2cc38f4371b9027e6fbd1b61e765be213ccceef5ca"
+    },
+    {
+      "path": "dependencies-lock.json",
+      "sha256": "e7e31d7f016f63ced5b928aa3b01264473c1fef80385c7eb82b38c63ee5c8a81"
+    },
+    {
+      "path": "docs/BASELINE.md",
+      "sha256": "09467a360adf92adb7d69aecf3df975762e63c1d6bc383ad78238063791e1c82"
+    },
+    {
+      "path": "docs/baseline-tests.json",
+      "sha256": "84ef436342367e60db71a27aadc4ce76ba97b769c6a951e8d44135449c6fba22"
+    },
+    {
+      "path": "pom.xml",
+      "sha256": "d0e3ab194d5b9906db3e17e809234c1eb62994bf47ba8665f0b3e7c8f1941886"
+    },
+    {
+      "path": "scripts/verify-test-reports.py",
+      "sha256": "e926d05bc62411409948234462e3fec869d694f44134db44a9d5ece0178fbebe"
+    }
+  ]
+}
