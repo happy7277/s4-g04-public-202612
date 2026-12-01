@@ -1,0 +1,19 @@
+name: G04 Native Approval Preflight
+on:
+  push:
+    branches: [prep/g04-approval-preflight]
+permissions:
+  contents: read
+jobs:
+  before-approval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark the point before human approval
+        run: echo 'PRE_APPROVAL_STEP_COMPLETED'
+  protected-step:
+    needs: before-approval
+    environment: g04-approval-preflight
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify native human approval released this job
+        run: echo 'NATIVE_APPROVAL_GATE_RELEASED'
