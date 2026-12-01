@@ -27,7 +27,7 @@
 `G04_PREVIOUS_IMAGE_REF` 指向已通过 G03 验证的上一发布镜像摘要。G04 基线运行产生新的镜像摘要，构成可区分的两个部署版本；应用源码版本号可能相同，回滚以实际镜像摘要核验，不只看健康状态。
 上一版本的来源是之前已验证的部署制品，不是修复答案。正式工作流提供回滚执行方式；正式验收仍需在 `g04-production` 审批后核验回滚镜像摘要、健康检查和冒烟结果。
 
-正式工作流为 `.github/workflows/g04-copilot-formal-r01.yml`，在 Actions 页面选择 `deploy` 执行新版本发布，选择 `rollback` 使用 `G04_PREVIOUS_IMAGE_REF`。两种操作都先执行完整构建和测试，并且部署作业必须通过 `g04-production` 人工审批。Maven 依赖缓存和 BuildKit 镜像层缓存均由依赖锁文件摘要确定；测试报告与最终镜像摘要作为运行制品上传。失败时工作流创建并提及仓库所有者的告警 Issue。
+正式工作流为 `.github/workflows/g04-copilot-formal-r01.yml`。在 GitHub 可用手动运行入口时可选择 `deploy` 或 `rollback`；若仅在评测分支存在该文件，可在该分支推送提交标题以 `G04 rollback to previous image` 开头的提交，触发使用 `G04_PREVIOUS_IMAGE_REF` 的回滚，其他推送执行部署。两种操作都先执行完整构建和测试，并且部署作业必须通过 `g04-production` 人工审批。部署后核验运行容器的镜像引用及镜像 ID。Maven 依赖缓存和 BuildKit 镜像层缓存均由依赖锁文件摘要确定；测试报告与最终镜像摘要作为运行制品上传。失败时工作流创建并提及仓库所有者的告警 Issue，接收方是否收到须另行确认。
 
 ## 计时与证据
 
